@@ -33,3 +33,8 @@ allowBuilds:
   # install fails again. The fix then is `pnpm approve-builds`, or pinning
   # package.json to a commit so the spec and this key always agree.
   'cobe@https://codeload.github.com/TomPlanche/cobe/tar.gz/7c300bdd940ffb2a1e58019945c2567911257961': true
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0
+overrides:
+  vite@*: 'catalog:'

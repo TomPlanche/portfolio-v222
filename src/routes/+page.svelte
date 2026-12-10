@@ -214,10 +214,19 @@
     }
   }
 
+  // On a phone, `50vw` leaves about 12 characters a line: the note takes the full width instead.
   @media (max-width: 767px) {
     #about {
+      align-self: stretch;
+      max-width: none;
+      gap: 1.5rem;
+
       padding: 1.25rem;
       font-size: 0.9rem;
+    }
+
+    .logo .logo-image {
+      height: 3rem;
     }
   }
 </style>

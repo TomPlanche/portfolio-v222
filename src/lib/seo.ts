@@ -39,11 +39,11 @@ export const SITE_NAME = 'Tom Planche';
 const DEFAULT_DESCRIPTION = 'Tom Planche\'s website.';
 
 const DEFAULT_IMAGE: OgImage = {
-  url: '/zoizo.png',
+  url: '/logo.png',
   type: 'image/png',
-  width: 424,
-  height: 440,
-  alt: 'Nora\'s drawing of us as birds in a heart shape'
+  width: 1911,
+  height: 1956,
+  alt: 'Pixelated logo of a plane, made by Nora Gabillé'
 };
 
 export type ResolvedSeo = {

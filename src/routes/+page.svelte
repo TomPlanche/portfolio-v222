@@ -12,7 +12,17 @@
 
 <!-- A single screen: the sky, and a short note anchored to the bottom left. -->
 <section id="about">
-  <img alt="Plane made by Nora" src="/avion-bleu-zed-nora.png" title="I like planes" />
+  <!-- The logo is a white drawing: a CSS mask paints it in the text color. -->
+  <a
+    class="logo"
+    href="https://www.instagram.com/heliotropegingembre/"
+    target="_blank"
+    rel="noopener noreferrer"
+    title="Made by Nora Gabillé"
+  >
+    <span class="logo-image" role="img" aria-label="Logo made by Nora Gabillé"></span>
+    <span class="credit">by Nora Gabillé</span>
+  </a>
 
   <div class="note">
     <h1>Hi, I'm Tom.</h1>
@@ -93,10 +103,35 @@
     }
   }
 
-  img {
+  .logo {
     align-self: flex-start;
-    height: 4rem;
-    width: auto;
+
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+
+    text-decoration: none;
+
+    .logo-image {
+      display: block;
+      height: 4rem;
+      // Ratio of the SVG viewBox (1911 x 1956).
+      aspect-ratio: 1911 / 1956;
+
+      background-color: currentColor;
+      mask: url('/logo.svg') center / contain no-repeat;
+    }
+
+    .credit {
+      font-size: 0.75rem;
+      opacity: 0.4;
+      transition: opacity 0.15s ease;
+    }
+
+    &:hover .credit,
+    &:focus-visible .credit {
+      opacity: 1;
+    }
   }
 
   .note {
@@ -179,10 +214,19 @@
     }
   }
 
+  // On a phone, `50vw` leaves about 12 characters a line: the note takes the full width instead.
   @media (max-width: 767px) {
     #about {
+      align-self: stretch;
+      max-width: none;
+      gap: 1.5rem;
+
       padding: 1.25rem;
       font-size: 0.9rem;
+    }
+
+    .logo .logo-image {
+      height: 3rem;
     }
   }
 </style>

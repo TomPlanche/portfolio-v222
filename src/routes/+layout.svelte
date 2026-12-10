@@ -11,7 +11,6 @@
 
   let { children, data } = $props();
 
-  const favicon = '/zoizo.png';
   // On the first load, the planes fly alone for this long before the content fades in.
   const INTRO_DELAY = 2500;
 
@@ -32,7 +31,8 @@
 </script>
 
 <svelte:head>
-  <link rel="icon" href={favicon} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.png" type="image/png" />
   <link rel="canonical" href={seo.url} />
 
   <title>{seo.title}</title>

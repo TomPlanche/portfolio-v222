@@ -39,6 +39,41 @@ export type ActivityCalendarData = {
   today: string;
 };
 
+/** The key of Last.fm in `Calendar.sources`. */
+export const LASTFM_SOURCE = 'lastfm';
+
+/**
+ * A track that I played on a day, as the page of the day shows it.
+ *
+ * hairball writes the tracks once in `lastfm.json` and refers to them by key
+ * from each day. The server joins them, so the browser gets one small object
+ * per day instead of the whole file.
+ */
+export type LastfmDayTrack = {
+  title: string;
+  artist: string;
+  album?: string;
+  /** An `https` URL of the cover, absent when Last.fm has none. */
+  cover?: string;
+  /** The page of the track on Last.fm. */
+  url?: string;
+  /** Plays on this day. */
+  plays: number;
+  /** Plays in all the history, not only in this day. */
+  plays_total: number;
+};
+
+/** What I played on one day: its busiest tracks and the counts of the day. */
+export type LastfmDay = {
+  date: string;
+  /** All the scrobbles of the day. */
+  plays: number;
+  /** The different tracks of the day. */
+  unique_tracks: number;
+  /** The most played tracks, the most played first. */
+  top: LastfmDayTrack[];
+};
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** `YYYY-MM-DD` to a UTC timestamp at midnight. */

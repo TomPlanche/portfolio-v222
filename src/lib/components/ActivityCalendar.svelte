@@ -7,6 +7,8 @@
     type DayCell,
     formatLongDate,
     formatShortDate,
+    LASTFM_SOURCE,
+    type LastfmDay,
     monthLabels,
     plural,
     sourceColor,
@@ -84,6 +86,20 @@
         color: sourceColor(key)
       }))
   );
+
+  /** The tracks of the selected day, once the endpoint answered for that day. */
+  type Music =
+    | { date: string; status: 'loading' | 'error' }
+    | { date: string; status: 'ready'; day: LastfmDay };
+
+  let music = $state<Music | null>(null);
+  /** The days already fetched, by date. Plain on purpose: a cached day needs no rerun. */
+  const musicCache: Record<string, LastfmDay | undefined> = {};
+
+  const lastfmCount = $derived(byDate.get(selected)?.by_source[LASTFM_SOURCE] ?? 0);
+  /** The state of the day shown, never the one of a day that the visitor left. */
+  const musicOfSelected = $derived(music?.date === selected ? music : null);
+  const lastfmDimmed = $derived(shown.size > 0 && !shown.has(LASTFM_SOURCE));
 
   const year = $derived(calendar.from.slice(0, 4));
   const shownLabels = $derived(
@@ -177,6 +193,48 @@
     if (scroller) {
       scroller.scrollLeft = scroller.scrollWidth;
     }
+  });
+
+  // The tracks of a day come from their own endpoint, only for a day with
+  // scrobbles. A visitor who moves on before the answer cancels the request.
+  $effect(() => {
+    const date = selected;
+
+    if (lastfmCount === 0) {
+      music = null;
+      return;
+    }
+
+    const cached = musicCache[date];
+
+    if (cached) {
+      music = { date, status: 'ready', day: cached };
+      return;
+    }
+
+    music = { date, status: 'loading' };
+
+    const controller = new AbortController();
+
+    fetch(`/activity/lastfm/${date}`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        return response.json() as Promise<LastfmDay>;
+      })
+      .then((day) => {
+        musicCache[date] = day;
+        music = { date, status: 'ready', day };
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          music = { date, status: 'error' };
+        }
+      });
+
+    return () => controller.abort();
   });
 </script>
 
@@ -323,7 +381,7 @@
     {#if selectedEntries.length === 0}
       <p class="day__empty">Nothing that day.</p>
     {:else}
-      <ul>
+      <ul class="day__entries">
         {#each selectedEntries as entry (entry.key)}
           <li
             style:--color={entry.color}
@@ -335,6 +393,84 @@
           </li>
         {/each}
       </ul>
+    {/if}
+
+    {#if lastfmCount > 0 && !excluded.has(LASTFM_SOURCE)}
+      <div
+        class="music"
+        class:music--dimmed={lastfmDimmed}
+        style:--color={sourceColor(LASTFM_SOURCE)}
+      >
+        <h4>Played that day</h4>
+
+        {#if musicOfSelected?.status === 'ready'}
+          {@const day = musicOfSelected.day}
+
+          <p class="music__summary">
+            {plural(day.plays, 'scrobble')}, {plural(day.unique_tracks, 'different track')}.
+          </p>
+
+          <ol class="tracks">
+            {#each day.top as track, index (index)}
+              <li class="track">
+                {#if track.cover}
+                  <img
+                    class="track__cover"
+                    src={track.cover}
+                    alt=""
+                    width="48"
+                    height="48"
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                  />
+                {:else}
+                  <span class="track__cover track__cover--empty" aria-hidden="true"></span>
+                {/if}
+
+                <span class="track__text">
+                  {#if track.url}
+                    <a
+                      class="track__title"
+                      href={track.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {track.title}
+                    </a>
+                  {:else}
+                    <span class="track__title">{track.title}</span>
+                  {/if}
+                  <span class="track__meta">
+                    {track.artist}{track.album ? ` · ${track.album}` : ''}
+                  </span>
+                </span>
+
+                <span
+                  class="track__plays"
+                  title="{plural(track.plays, 'play')} that day, {plural(
+                    track.plays_total,
+                    'play'
+                  )} in total"
+                >
+                  <strong>{track.plays}x</strong>
+                  <span>{track.plays_total.toLocaleString('en-GB')} total</span>
+                </span>
+              </li>
+            {/each}
+          </ol>
+
+          {#if day.unique_tracks > day.top.length}
+            <p class="music__more">
+              and {plural(day.unique_tracks - day.top.length, 'more track')}.
+            </p>
+          {/if}
+        {:else if musicOfSelected?.status === 'error'}
+          <p class="music__status">The tracks of this day are not available.</p>
+        {:else}
+          <p class="music__status">Loading the tracks.</p>
+        {/if}
+      </div>
     {/if}
   </section>
 </div>
@@ -592,23 +728,23 @@
       text-align: left;
     }
 
-    ul {
+    &__entries {
       list-style: none;
       margin: 0;
       padding: 0;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
       gap: 0.5rem 2rem;
-    }
 
-    li {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.35rem 0;
-      border-bottom: 1px dotted color-mix(in srgb, currentColor 40%, transparent);
-      transition: opacity 0.15s ease;
+      li {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.35rem 0;
+        border-bottom: 1px dotted color-mix(in srgb, currentColor 40%, transparent);
+        transition: opacity 0.15s ease;
+      }
     }
 
     &__source {
@@ -626,6 +762,116 @@
 
     &__entry--dimmed {
       opacity: 0.4;
+    }
+  }
+
+  // What I played on the selected day, under the counts of the sources.
+  .music {
+    margin-top: 2rem;
+    transition: opacity 0.15s ease;
+
+    &--dimmed {
+      opacity: 0.4;
+    }
+
+    h4 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+      font-weight: normal;
+      letter-spacing: 0.04em;
+      text-align: left;
+      color: var(--color);
+    }
+
+    &__summary,
+    &__more,
+    &__status {
+      margin: 0 0 1rem;
+      font-size: 0.85rem;
+      opacity: 0.7;
+      text-align: left;
+    }
+
+    &__more {
+      margin: 1rem 0 0;
+    }
+  }
+
+  .tracks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    gap: 0.5rem 2rem;
+  }
+
+  .track {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px dotted color-mix(in srgb, currentColor 40%, transparent);
+
+    &__cover {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 2px;
+      object-fit: cover;
+      background: color-mix(in srgb, currentColor 8%, transparent);
+
+      &--empty {
+        display: block;
+      }
+    }
+
+    &__text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+      text-align: left;
+    }
+
+    &__title,
+    &__meta {
+      // A global rule centers the links.
+      text-align: inherit;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &__title {
+      color: inherit;
+      text-decoration: none;
+
+      &:is(a):hover,
+      &:is(a):focus-visible {
+        color: var(--color);
+        text-decoration: underline;
+      }
+    }
+
+    &__meta {
+      font-size: 0.8rem;
+      opacity: 0.7;
+    }
+
+    &__plays {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font-size: 0.75rem;
+      opacity: 0.8;
+      white-space: nowrap;
+
+      strong {
+        font-weight: normal;
+        font-size: 0.95rem;
+        color: var(--color);
+      }
     }
   }
 

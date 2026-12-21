@@ -1,5 +1,6 @@
 <script lang="ts">
   import ActivityCalendar from '$lib/components/ActivityCalendar.svelte';
+  import NowPlaying from '$lib/components/NowPlaying.svelte';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
@@ -14,6 +15,8 @@
     nothing else. Pick one or more sources to see only them, right click a source to hide it, or
     pick a day to see what happened.
   </p>
+
+  <NowPlaying />
 
   {#if data.activity.calendar}
     <ActivityCalendar calendar={data.activity.calendar} today={data.activity.today} />

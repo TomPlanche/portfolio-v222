@@ -74,6 +74,13 @@
       a daily Takuzu you play with your own handle using
       <a href="https://atproto.com/" target="_blank" rel="noopener noreferrer">AT Protocol</a>.
     </li>
+    <li>
+      Building
+      <a href="https://diapason.tomplanche.com/" target="_blank" rel="noopener noreferrer"
+        >diapason</a
+      >, an ear trainer for absolute and relative pitch. It works offline, and the microphone grades
+      the singing exercises.
+    </li>
   </ul>
 </section>
 

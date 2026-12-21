@@ -26,6 +26,16 @@
     "medium": "/atkuzu.png"
   },
   {
+    "name": "diapason",
+    "role": "author",
+    "url": "https://diapason.tomplanche.com/",
+    "description": "An ear trainer for absolute and relative pitch. It follows the protocol of the studies on adult absolute pitch: few notes at first, a noise mask between trials, fast feedback and response times. The microphone grades the singing exercises. It installs as an app, works offline, and keeps all data on your device.",
+    "language": "TypeScript",
+    "medium": "/diapason.png",
+    "maxWidth": 40,
+    "maxHeight": 40
+  },
+  {
     "name": "zed",
     "role": "contributor",
     "url": "https://github.com/zed-industries/zed/pulls?q=is%3Apr%20author%3ATomPlanche",

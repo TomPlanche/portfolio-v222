@@ -23,8 +23,8 @@ export const GET: RequestHandler = async ({ params, setHeaders }) => {
     error(404, 'No scrobble on this day.');
   }
 
-  // hairball refreshes the file every 15 minutes.
-  setHeaders({ 'cache-control': 'public, max-age=300' });
+  // hairball refreshes the file every minute, so a browser keeps a day for 1 minute.
+  setHeaders({ 'cache-control': 'public, max-age=60' });
 
   return json(day);
 };

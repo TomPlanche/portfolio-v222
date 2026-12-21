@@ -2,6 +2,16 @@
   import { LASTFM_SOURCE, sourceColor } from '$lib/activityCalendar';
   import type { NowPlayingState, NowPlayingTrack } from '$lib/nowPlaying';
 
+  type Props = {
+    /**
+     * Keeps the height of the badge when nothing plays, so the content below does
+     * not jump at each track. Turn it off at the end of a page, where there is no content below.
+     */
+    reserve?: boolean;
+  };
+
+  let { reserve = true }: Props = $props();
+
   /** hairball writes the file every 5 seconds: asking more often finds nothing new. */
   const POLL_MS = 5000;
 
@@ -62,7 +72,7 @@
   });
 </script>
 
-<div class="now" style:--color={color} aria-live="polite">
+<div class="now" class:now--reserve={reserve} style:--color={color} aria-live="polite">
   {#if track}
     <div class="now__card">
       {#if track.cover}
@@ -95,7 +105,9 @@
 
     // The space stays when the badge hides, so the calendar does not jump at
     // each track.
-    min-height: 4.5rem;
+    &--reserve {
+      min-height: 4.5rem;
+    }
 
     &__card {
       display: inline-flex;

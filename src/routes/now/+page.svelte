@@ -1,5 +1,6 @@
 <script lang="ts">
   // Imports
+  import NowPlaying from '$lib/components/NowPlaying.svelte';
 
   // Variables
 
@@ -82,6 +83,8 @@
       the singing exercises.
     </li>
   </ul>
+
+  <NowPlaying reserve={false} />
 </section>
 
 <style lang="scss">
